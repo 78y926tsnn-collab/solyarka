@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Солярка">
+<meta name="theme-color" content="#d6451b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Солярка</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15181c);--card:light-dark(#fff,#1f2329);--ink:light-dark(#16191d,#eef0f2);--mute:light-dark(#5b6168,#a3a9b0);--line:light-dark(#d9d4c8,#343a42);--acc:#d6451b;--acc2:light-dark(#2f3b2a,#c9d6b8);--wa:#1f9d55}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f4f1ea;--card:#fff;--ink:#16191d;--mute:#5b6168;--line:#d9d4c8;--acc2:#2f3b2a}@media(prefers-color-scheme:dark){:root{--bg:#15181c;--card:#1f2329;--ink:#eef0f2;--mute:#a3a9b0;--line:#343a42;--acc2:#c9d6b8}}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--acc);color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left))}
+header>div,main{max-width:640px;margin:0 auto}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:800}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-top:12px}
+.day button{background:rgba(255,255,255,.18);border:0;color:#fff;min-height:52px;font-size:26px;border-radius:12px;padding:0}
+.day div{text-align:center}
+.day b{display:block;font-size:24px;line-height:1.1}
+.day small{font-size:14px;opacity:.9}
+.today{margin-top:8px;background:#fff;color:var(--acc);border:0;border-radius:10px;min-height:44px;width:100%;font:inherit;font-weight:700}
+main{padding:16px calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left))}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 12px}
+label{display:block;font-weight:500;font-size:15px;color:var(--mute);margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input,textarea{width:100%;font:inherit;font-size:20px;padding:12px 14px;min-height:52px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);-webkit-appearance:none;appearance:none}
+textarea{font-size:16px}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.u{position:relative}.u span{position:absolute;right:14px;bottom:14px;color:var(--mute);font-size:16px;pointer-events:none}.u input{padding-right:52px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint button{min-height:36px;font-size:14px;width:auto;padding:0 10px;border-width:1px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.res div{background:var(--bg);border-radius:12px;padding:12px}
+.res b{display:block;font-size:38px;line-height:1.1;font-weight:800}
+.res small{color:var(--mute);font-size:14px}
+.res .left b{color:var(--acc)}
+.warn{margin:10px 0 0;background:#b3261e;color:#fff;border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px}.warn[hidden]{display:none}
+.calc{margin:10px 0 0;color:var(--mute);font-size:14px}
+pre{white-space:pre-wrap;font:inherit;font-size:17px;background:var(--bg);border-radius:12px;padding:14px;margin:0 0 12px}
+.btns{display:grid;gap:10px}
+button,.btn{display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:18px;min-height:56px;border-radius:12px;border:2px solid var(--acc2);background:transparent;color:var(--acc2);text-decoration:none;cursor:pointer;padding:0 16px;width:100%}
+.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.main{background:var(--acc2);color:var(--bg)}
+.msg{min-height:22px;margin:8px 0 0;font-size:15px;color:var(--wa);font-weight:500}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:10px 4px;cursor:pointer;min-height:52px}
+.hist button:focus-visible{outline:3px solid var(--acc)}
+.hist b{font-size:17px}.hist small{color:var(--mute);font-size:14px;grid-column:1}
+.hist i{font-style:normal;font-weight:800;color:var(--acc);grid-row:1/3;grid-column:2;align-self:center;font-size:18px}
+.hist .cur{background:var(--bg);border-radius:10px}
+details summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.remind{background:var(--acc);color:#fff;border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:10px}.remind[hidden]{display:none!important}.remind .main{background:#fff;color:var(--acc);border-color:#fff}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tot div{background:var(--bg);border-radius:10px;padding:8px 10px}.tot b{display:block;font-size:20px}.tot small{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Солярка</h1>
+<div class="day">
+<button id="prev" type="button" aria-label="Попередній день">‹</button>
+<div><b id="dtitle"></b><small id="dsub"></small></div>
+<button id="nextd" type="button" aria-label="Наступний день">›</button>
+</div>
+<button class="today" id="gotoday" type="button" hidden>Повернутися до сьогодні</button>
+</div></header>
+<main>
+<section class="remind" id="setup" hidden style="display:grid"><b>Перше налаштування: впишіть назву й номер нижче, а назви рядків «Робота 1» і «Робота 2» у «Налаштуваннях» внизу.</b></section>
+<section>
+<div class="row">
+<div><label for="unit">Назва</label><input id="unit" type="text" autocomplete="off"></div>
+<div><label for="car">Номер</label><input id="car" type="text" autocomplete="off"></div>
+</div>
+<label for="start">Бак на початок доби</label>
+<div class="u"><input id="start" type="number" inputmode="decimal" min="0" step="any"><span>л</span></div>
+<p class="hint" id="shint"></p>
+<label for="dry" id="ldry">Робота 1</label>
+<div class="u"><input id="dry" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>хв</span></div>
+<label for="warm">Прогрівання машини та проїзд</label>
+<div class="u"><input id="warm" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>л</span></div>
+<label for="fuel">Заправка</label>
+<div class="u"><input id="fuel" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>л</span></div>
+<label for="combat" id="lcombat">Робота 2</label>
+<div class="u"><input id="combat" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>хв</span></div>
+</section>
+
+<section>
+<div class="res">
+<div><small>Витрачено</small><b id="spent">0 л</b></div>
+<div class="left"><small>Залишок</small><b id="left">0 л</b></div>
+</div>
+<p class="calc" id="calc"></p>
+<p class="warn" id="warn" hidden></p>
+</section>
+
+<section>
+<h2>Звіт</h2>
+<pre id="out"></pre>
+<div class="btns">
+<a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Надіслати в WhatsApp</a>
+<button id="copy" type="button">Копіювати текст</button>
+</div>
+<p class="msg" id="msg" role="status"></p>
+<p class="note">WhatsApp відкриється з готовим текстом: виберіть групу і натисніть «Надіслати».</p>
+</section>
+
+<section>
+<h2>Історія</h2>
+<div class="remind" id="remind" hidden><b id="remindt"></b><a class="btn main" id="remindb" href="https://wa.me/" target="_blank" rel="noopener">Надіслати копію собі у WhatsApp</a></div>
+<div class="tot" id="tot"></div>
+<ul class="hist" id="hist"></ul>
+</section>
+
+<section>
+<h2>Резервна копія</h2>
+<p class="note" style="margin:0 0 12px">Усі дані зберігаються тільки на цьому телефоні. Копія потрібна на випадок заміни телефона або видалення програми. Раз на місяць програма нагадає про неї.</p>
+<p class="note" id="lastb" style="margin:0 0 12px"></p>
+<div class="btns">
+<a class="btn wa" id="bwa" href="https://wa.me/" target="_blank" rel="noopener">Надіслати копію собі у WhatsApp</a>
+<button id="bcopy" type="button">Копіювати копію</button>
+</div>
+<details style="margin-top:14px">
+<summary>Відновити історію</summary>
+<label for="rtext">Вставте сюди повідомлення з копією (починається з «СОЛЯРКА-КОПІЯ»)</label>
+<textarea id="rtext" rows="4"></textarea>
+<div class="btns" style="margin-top:10px">
+<button id="rbtn" type="button" class="main">Відновити з тексту</button>
+</div>
+</details>
+</section>
+
+<section>
+<details>
+<summary>Налаштування</summary>
+<label for="l1">Назва рядка «Робота 1» у звіті (хвилини)</label>
+<input id="l1" type="text" autocomplete="off" placeholder="Робота 1">
+<label for="l2">Назва рядка «Робота 2» у звіті (хвилини)</label>
+<input id="l2" type="text" autocomplete="off" placeholder="Робота 2">
+<p class="note">Назви зберігаються тільки на цьому телефоні.</p>
+<label for="rate">Витрата за 1 хвилину роботи</label>
+<div class="u"><input id="rate" type="number" inputmode="decimal" min="0" step="0.01"><span>л</span></div>
+<label for="round">Округлення «Витрачено» до</label>
+<div class="u"><input id="round" type="number" inputmode="numeric" min="1" step="1"><span>л</span></div>
+<p class="note">10 означає округлення до десятків (321 → 320, 325 → 330). 1 означає до цілих літрів.</p>
+</details>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const LS='solyarka.v2';
+const pad=x=>String(x).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDay=(s,k)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+k);return ymd(d)};
+const num=x=>{const v=parseFloat(String(x??'').replace(',','.'));return isFinite(v)?v:0};
+const fmt=x=>String(Math.round(x*100)/100).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dmy=s=>{const[y,m,d]=(s||'').split('-');return d?d+'.'+m+'.'+y:''};
+const WD=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const NUMS=['dry','warm','fuel','combat'];
+
+let S;
+try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||typeof S!=='object')S={};
+S.days=S.days||{};S.cfg=Object.assign({rate:1.45,round:10,unit:'',car:'',l1:'',l2:''},S.cfg||{});S.b=S.b||0;
+let sel=today();
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const keys=()=>Object.keys(S.days).sort();
+const blank=(manual,start)=>({unit:S.cfg.unit,car:S.cfg.car,start:start||0,manual:!!manual,dry:0,warm:0,fuel:0,combat:0});
+
+/* create every day up to today; missing days get zero usage and carry the remainder */
+function fillDays(){
+ const t=today(),k=keys();
+ if(!k.length){S.days[t]=blank(true,0);save();return}
+ for(let d=k[0];d<=t;d=addDay(d,1))if(!S.days[d])S.days[d]=blank(false);
+ save();
+}
+/* start of each day = remainder of the previous day, unless set by hand */
+function chain(){
+ const r={},rate=num(S.cfg.rate)||1.45,step=num(S.cfg.round)||1;let prev=null;
+ for(const k of keys()){
+  const d=S.days[k];
+  const start=(d.manual||prev===null)?num(d.start):prev;
+  const raw=(num(d.dry)+num(d.combat))*rate+num(d.warm);
+  const spent=Math.round(raw/step)*step;
+  const left=start+num(d.fuel)-spent;
+  r[k]={start,raw,spent,left,rate,auto:!(d.manual||prev===null),first:prev===null};
+  prev=left;
+ }
+ return r;
+}
+const rec=(k,c)=>Object.assign({date:k},S.days[k],c[k]);
+const nl=x=>String(x).replace(/(\d)(?=\S)/g,'$1\u2060');
+const textOf=r=>['*'+nl('З 00:00 '+dmy(r.date))+'*',r.unit,nl(r.car),
+ 'Бак на початок доби -'+fmt(r.start)+'л',
+ (S.cfg.l1||'Робота 1')+' - '+fmt(r.dry)+' хв',
+ 'Прогрівання машини та проїзд - '+fmt(r.warm)+' л',
+ 'Заправка -  '+fmt(r.fuel)+'л',
+ (S.cfg.l2||'Робота 2')+' - '+fmt(r.combat)+'хв',
+ 'Витрачено - '+fmt(r.spent)+' л',
+ 'Залишок -  '+fmt(r.left)+'л'].join('\n');
+
+function loadForm(){
+ const d=S.days[sel],c=chain()[sel];
+ $('unit').value=d.unit;$('car').value=d.car;
+ $('start').value=fmt(c.start).replace(',','.');
+ NUMS.forEach(k=>$(k).value=num(d[k])?d[k]:'');
+ $('rate').value=S.cfg.rate;$('l1').value=S.cfg.l1||'';$('l2').value=S.cfg.l2||'';$('round').value=S.cfg.round;
+}
+function render(){
+ const c=chain(),r=rec(sel,c),t=today();
+ $('dtitle').textContent=dmy(sel);
+ $('ldry').textContent=S.cfg.l1||'Робота 1';$('lcombat').textContent=S.cfg.l2||'Робота 2';
+ $('setup').hidden=!!(S.cfg.l1&&S.cfg.l2&&(r.unit||r.car));
+ $('dsub').textContent=(sel===t?'сьогодні, ':sel===addDay(t,-1)?'вчора, ':'')+WD[new Date(sel+'T12:00:00').getDay()]+' · з 00:00';
+ $('nextd').disabled=sel>=t;$('nextd').style.opacity=sel>=t?.35:1;
+ $('prev').disabled=sel<=keys()[0];$('prev').style.opacity=sel<=keys()[0]?.35:1;
+ $('gotoday').hidden=sel===t;
+ const sh=$('shint');
+ if(r.auto)sh.innerHTML='Взято із залишку за '+esc(dmy(addDay(sel,-1)));
+ else if(r.first)sh.textContent='Перший день: введіть залишок у баку';
+ else sh.innerHTML='Введено вручну <button type="button" id="auto">Взяти із залишку за '+esc(dmy(addDay(sel,-1)))+'</button>';
+ if(document.activeElement!==$('start'))$('start').value=String(Math.round(r.start*100)/100);
+ $('spent').textContent=fmt(r.spent)+' л';
+ $('left').textContent=fmt(r.left)+' л';
+ $('calc').textContent='('+fmt(r.dry)+' + '+fmt(r.combat)+') хв × '+fmt(r.rate)+' + '+fmt(r.warm)+' л = '+fmt(r.raw)+' л'+(r.raw!==r.spent?', округлено до '+fmt(r.spent)+' л':'');
+ const w=$('warn');w.hidden=r.left>=0;
+ if(r.left<0)w.textContent='Увага: залишок мінусовий ('+fmt(r.left)+' л). Витрачено більше, ніж було в баку разом із заправкою. Перевірте цифри.';
+ $('left').style.color=r.left<0?'#b3261e':'';
+ const tx=textOf(r);
+ $('out').textContent=tx;
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(tx);
+ drawHist(c);drawBackup();
+}
+function drawHist(c){
+ const k=keys().reverse();
+ $('hist').innerHTML=k.map(d=>'<li><button type="button" data-d="'+d+'"'+(d===sel?' class="cur"':'')+'><b>'+esc(dmy(d))+(d===today()?' · сьогодні':'')+'</b><small>Початок '+esc(fmt(c[d].start))+' · заправка '+esc(fmt(S.days[d].fuel))+' · витрачено '+esc(fmt(c[d].spent))+'</small><i'+(c[d].left<0?' style="color:#b3261e"':'')+'>'+(c[d].left<0?'⚠ ':'')+esc(fmt(c[d].left))+' л</i></button></li>').join('');
+ const m=today().slice(0,7);let sp=0,fu=0,n=0;
+ k.forEach(d=>{if(d.slice(0,7)===m){sp+=c[d].spent;fu+=num(S.days[d].fuel);n++}});
+ $('tot').innerHTML='<div><small>Днів цього місяця</small><b>'+n+'</b></div><div><small>Витрачено</small><b>'+esc(fmt(sp))+' л</b></div><div><small>Заправлено</small><b>'+esc(fmt(fu))+' л</b></div>';
+}
+function say(m){$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',5000)}
+
+/* editing */
+document.addEventListener('input',e=>{
+ const id=e.target.id,d=S.days[sel];
+ if(id==='rtext')return;
+ if(id==='unit'||id==='car'){d[id]=e.target.value;if(sel===today()||sel===keys().at(-1))S.cfg[id]=e.target.value}
+ else if(NUMS.includes(id))d[id]=num(e.target.value);
+ else if(id==='start'){d.start=num(e.target.value);d.manual=true}
+ else if(id==='l1'||id==='l2'){S.cfg[id]=e.target.value.trim()}
+ else if(id==='rate'||id==='round'){S.cfg[id]=num(e.target.value)||(id==='rate'?1.45:1)}
+ else return;
+ save();render();
+});
+$('start').addEventListener('blur',render);
+$('shint').addEventListener('click',e=>{if(e.target.id==='auto'){S.days[sel].manual=false;save();loadForm();render()}});
+const go=d=>{sel=d;loadForm();render();scrollTo({top:0,behavior:'smooth'})};
+$('prev').addEventListener('click',()=>{if(sel>keys()[0])go(addDay(sel,-1))});
+$('nextd').addEventListener('click',()=>{if(sel<today())go(addDay(sel,1))});
+$('gotoday').addEventListener('click',()=>go(today()));
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)go(b.dataset.d)});
+
+async function copyText(t,el){
+ try{await navigator.clipboard.writeText(t);return true}
+ catch(e){if(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}return false}
+}
+$('wa').addEventListener('click',()=>say('Виберіть групу у WhatsApp і натисніть «Надіслати»'));
+$('copy').addEventListener('click',async()=>say(await copyText($('out').textContent,$('out'))?'Скопійовано':'Текст виділено, скопіюйте його'));
+
+/* backup */
+const backupText=()=>'СОЛЯРКА-КОПІЯ v2 '+dmy(today())+' ('+keys().length+' дн.)\n'+JSON.stringify({c:S.cfg,d:keys().map(k=>{const d=S.days[k];return[k,d.unit,d.car,num(d.start),d.manual?1:0,num(d.dry),num(d.warm),num(d.fuel),num(d.combat)]})});
+function restore(s){
+ s=String(s);const i=s.search(/[\[{]/);if(i<0)throw 0;
+ const j=JSON.parse(s.slice(i).trim());let rows=[];
+ const ok=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
+ if(Array.isArray(j)){ /* v1: [date,unit,car,start,dry,warm,fuel,combat,spent,left] or objects */
+  j.forEach(x=>{if(Array.isArray(x))x={date:x[0],unit:x[1],car:x[2],start:x[3],dry:x[4],warm:x[5],fuel:x[6],combat:x[7]};if(x&&ok(x.date))rows.push({k:x.date,unit:String(x.unit||''),car:String(x.car||''),start:num(x.start),manual:true,dry:num(x.dry),warm:num(x.warm),fuel:num(x.fuel),combat:num(x.combat)})});
+ }else if(j&&Array.isArray(j.d)){
+  j.d.forEach(x=>{if(Array.isArray(x)&&ok(x[0]))rows.push({k:x[0],unit:String(x[1]||''),car:String(x[2]||''),start:num(x[3]),manual:!!x[4],dry:num(x[5]),warm:num(x[6]),fuel:num(x[7]),combat:num(x[8])})});
+  if(j.c){['rate','round'].forEach(k=>{if(num(j.c[k]))S.cfg[k]=num(j.c[k])});['unit','car','l1','l2'].forEach(k=>{if(j.c[k])S.cfg[k]=String(j.c[k])})}
+ }else throw 0;
+ if(!rows.length)throw 0;
+ let n=0;
+ rows.forEach(r=>{const cur=S.days[r.k],empty=!cur||(!NUMS.some(k=>num(cur[k]))&&!(cur.manual&&num(cur.start)));if(empty){const{k,...d}=r;S.days[k]=d;n++}});
+ fillDays();return n;
+}
+function backedUp(){S.b=Date.now();save();drawBackup()}
+function drawBackup(){
+ const days=S.b?Math.floor((Date.now()-S.b)/864e5):null;
+ $('lastb').textContent=S.b?'Остання копія: '+dmy(ymd(new Date(S.b)))+(days?' ('+days+' дн. тому)':' (сьогодні)'):'Копію ще не робили.';
+ const used=keys().some(k=>NUMS.some(n=>num(S.days[k][n])));
+ const need=used&&(days===null?keys().length>=3:days>=30);
+ $('remind').hidden=!need;
+ if(need)$('remindt').textContent=days===null?'Ви ще не робили резервну копію.':'Остання копія була '+days+' дн. тому. Надішліть нову.';
+ const h='https://wa.me/?text='+encodeURIComponent(backupText());$('bwa').href=h;$('remindb').href=h;
+}
+$('bwa').addEventListener('click',()=>{backedUp();say('Виберіть у WhatsApp чат із собою і надішліть')});
+$('remindb').addEventListener('click',()=>{backedUp()});
+$('bcopy').addEventListener('click',async()=>{if(await copyText(backupText())){backedUp();say('Копію скопійовано. Вставте її в будь-який чат або нотатки.')}else say('Не вдалося скопіювати. Скористайтеся кнопкою WhatsApp.')});
+$('rbtn').addEventListener('click',()=>{
+ try{const n=restore($('rtext').value);$('rtext').value='';loadForm();render();say('Відновлено днів: '+n)}catch(x){say('Не вдалося прочитати текст копії')}
+});
+
+/* new day at 00:00, also while the app stays open */
+let lastToday=today();
+function tick(){
+ const t=today();if(t===lastToday)return;
+ const wasToday=sel===lastToday;lastToday=t;fillDays();
+ if(wasToday){sel=t;loadForm()}
+ render();
+}
+setInterval(tick,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+addEventListener('pageshow',tick);
+
+fillDays();loadForm();render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
