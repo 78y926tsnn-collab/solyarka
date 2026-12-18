@@ -15,6 +15,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15181c);--card:light-dark(#fff,#1f2329);--ink:light-dark(#16191d,#eef0f2);--mute:light-dark(#5b6168,#a3a9b0);--line:light-dark(#d9d4c8,#343a42);--acc:#d6451b;--acc2:light-dark(#2f3b2a,#c9d6b8);--wa:#1f9d55}
 @supports not (color:light-dark(#000,#fff)){:root{--bg:#f4f1ea;--card:#fff;--ink:#16191d;--mute:#5b6168;--line:#d9d4c8;--acc2:#2f3b2a}@media(prefers-color-scheme:dark){:root{--bg:#15181c;--card:#1f2329;--ink:#eef0f2;--mute:#a3a9b0;--line:#343a42;--acc2:#c9d6b8}}}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 header{background:var(--acc);color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left))}
@@ -44,6 +45,20 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .res small{color:var(--mute);font-size:14px}
 .res .left b{color:var(--acc)}
 .warn{margin:10px 0 0;background:#b3261e;color:#fff;border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px}.warn[hidden]{display:none}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.quick button{min-height:48px;font-size:17px}
+.quick button.minus{border-style:dashed}
+.fl{list-style:none;margin:0 0 8px;padding:0}
+.fl li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:17px}
+.fl li button{min-height:40px;width:auto;padding:0 12px;font-size:15px;border-width:1px}
+.fadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.fadd button{width:auto;padding:0 18px}
+.info{margin:10px 0 0;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.warn.low{background:#c77700}
+.bars{display:grid;gap:4px;margin:12px 0}
+.bars div{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px}
+.bars span{display:block;height:14px;background:var(--acc);border-radius:4px;min-width:2px}
+.bars em{font-style:normal;text-align:right;color:var(--mute)}
 .calc{margin:10px 0 0;color:var(--mute);font-size:14px}
 pre{white-space:pre-wrap;font:inherit;font-size:17px;background:var(--bg);border-radius:12px;padding:14px;margin:0 0 12px}
 .btns{display:grid;gap:10px}
@@ -88,12 +103,15 @@ details summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44px;di
 <p class="hint" id="shint"></p>
 <label for="dry" id="ldry">Робота 1</label>
 <div class="u"><input id="dry" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>хв</span></div>
+<div class="quick" data-f="dry"><button type="button" data-v="10">+10 хв</button><button type="button" data-v="20">+20 хв</button><button type="button" class="minus" data-v="-10">−10 хв</button></div>
 <label for="warm">Прогрівання машини та проїзд</label>
 <div class="u"><input id="warm" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>л</span></div>
-<label for="fuel">Заправка</label>
-<div class="u"><input id="fuel" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>л</span></div>
+<label for="fueladd">Заправка <span id="fuelsum"></span></label>
+<ul class="fl" id="fl"></ul>
+<div class="fadd"><div class="u"><input id="fueladd" type="number" inputmode="decimal" min="0" step="any" placeholder="Скільки літрів"><span>л</span></div><button type="button" id="fuelbtn" class="main">Додати</button></div>
 <label for="combat" id="lcombat">Робота 2</label>
 <div class="u"><input id="combat" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>хв</span></div>
+<div class="quick" data-f="combat"><button type="button" data-v="10">+10 хв</button><button type="button" data-v="20">+20 хв</button><button type="button" class="minus" data-v="-10">−10 хв</button></div>
 </section>
 
 <section>
@@ -103,10 +121,13 @@ details summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44px;di
 </div>
 <p class="calc" id="calc"></p>
 <p class="warn" id="warn" hidden></p>
+<p class="warn low" id="warn2" hidden></p>
+<p class="info" id="fcast" hidden></p>
 </section>
 
 <section>
 <h2>Звіт</h2>
+<div class="remind" id="sendr" hidden><b>Звіт за сьогодні ще не надіслано.</b></div>
 <pre id="out"></pre>
 <div class="btns">
 <a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Надіслати в WhatsApp</a>
@@ -114,6 +135,24 @@ details summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44px;di
 </div>
 <p class="msg" id="msg" role="status"></p>
 <p class="note">WhatsApp відкриється з готовим текстом: виберіть групу і натисніть «Надіслати».</p>
+</section>
+
+<section>
+<h2>Звіт за період</h2>
+<div class="row">
+<div><label for="pfrom">З</label><input id="pfrom" type="date"></div>
+<div><label for="pto">По</label><input id="pto" type="date"></div>
+</div>
+<div class="quick" id="pq" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-p="7">7 днів</button><button type="button" data-p="m">Цей місяць</button><button type="button" data-p="pm">Мин. місяць</button></div>
+<div class="tot" id="ptot" style="margin-top:12px"></div>
+<div class="bars" id="pbars"></div>
+<pre id="pout"></pre>
+<div class="btns">
+<a class="btn wa" id="pwa" href="https://wa.me/" target="_blank" rel="noopener">Надіслати звіт за період</a>
+<button id="pcopy" type="button">Копіювати звіт за період</button>
+<button id="pcsv" type="button">Надіслати таблицю Excel (пошта та ін.)</button>
+</div>
+<p class="msg" id="pmsg" role="status"></p>
 </section>
 
 <section>
@@ -149,8 +188,12 @@ details summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44px;di
 <label for="l2">Назва рядка «Робота 2» у звіті (хвилини)</label>
 <input id="l2" type="text" autocomplete="off" placeholder="Робота 2">
 <p class="note">Назви зберігаються тільки на цьому телефоні.</p>
-<label for="rate">Витрата за 1 хвилину роботи</label>
-<div class="u"><input id="rate" type="number" inputmode="decimal" min="0" step="0.01"><span>л</span></div>
+<label for="tank">Об'єм бака</label>
+<div class="u"><input id="tank" type="number" inputmode="decimal" min="0" step="any" placeholder="не вказано"><span>л</span></div>
+<p class="note">Потрібен для попереджень: залишок більший за бак або менше 20% бака.</p>
+<label for="rate">Витрата за 1 годину роботи</label>
+<div class="u"><input id="rate" type="number" inputmode="decimal" min="0" step="any"><span>л/год</span></div>
+<p class="note" id="ratem"></p>
 <label for="round">Округлення «Витрачено» до</label>
 <div class="u"><input id="round" type="number" inputmode="numeric" min="1" step="1"><span>л</span></div>
 <p class="note">10 означає округлення до десятків (321 → 320, 325 → 330). 1 означає до цілих літрів.</p>
@@ -172,15 +215,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const dmy=s=>{const[y,m,d]=(s||'').split('-');return d?d+'.'+m+'.'+y:''};
 const WD=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
 const NUMS=['dry','warm','fuel','combat'];
+const NUMI=['dry','warm','combat'];
 
 let S;
 try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S||typeof S!=='object')S={};
-S.days=S.days||{};S.cfg=Object.assign({rate:1.45,round:10,unit:'',car:'',l1:'',l2:''},S.cfg||{});S.b=S.b||0;
+S.days=S.days||{};S.cfg=Object.assign({rate:1.45,round:10,unit:'',car:'',l1:'',l2:'',tank:0},S.cfg||{});S.b=S.b||0;
+const fixDay=d=>{if(!Array.isArray(d.fuels))d.fuels=num(d.fuel)?[{t:'',l:num(d.fuel)}]:[];d.fuel=d.fuels.reduce((a,f)=>a+num(f.l),0);return d};
+Object.values(S.days).forEach(fixDay);
 let sel=today();
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const keys=()=>Object.keys(S.days).sort();
-const blank=(manual,start)=>({unit:S.cfg.unit,car:S.cfg.car,start:start||0,manual:!!manual,dry:0,warm:0,fuel:0,combat:0});
+const blank=(manual,start)=>({unit:S.cfg.unit,car:S.cfg.car,start:start||0,manual:!!manual,dry:0,warm:0,fuel:0,fuels:[],combat:0});
 
 /* create every day up to today; missing days get zero usage and carry the remainder */
 function fillDays(){
@@ -204,12 +250,11 @@ function chain(){
  return r;
 }
 const rec=(k,c)=>Object.assign({date:k},S.days[k],c[k]);
-const nl=x=>String(x).replace(/(\d)(?=\S)/g,'$1\u2060');
-const textOf=r=>['*'+nl('З 00:00 '+dmy(r.date))+'*',r.unit,nl(r.car),
+const textOf=r=>['*З 00:00 год. '+dmy(r.date)+'*',r.unit,r.car,
  'Бак на початок доби -'+fmt(r.start)+'л',
  (S.cfg.l1||'Робота 1')+' - '+fmt(r.dry)+' хв',
  'Прогрівання машини та проїзд - '+fmt(r.warm)+' л',
- 'Заправка -  '+fmt(r.fuel)+'л',
+ 'Заправка -  '+fmt(r.fuel)+'л'+((r.fuels||[]).length>1?' ('+r.fuels.map(f=>fmt(f.l)).join(' + ')+')':''),
  (S.cfg.l2||'Робота 2')+' - '+fmt(r.combat)+'хв',
  'Витрачено - '+fmt(r.spent)+' л',
  'Залишок -  '+fmt(r.left)+'л'].join('\n');
@@ -218,12 +263,13 @@ function loadForm(){
  const d=S.days[sel],c=chain()[sel];
  $('unit').value=d.unit;$('car').value=d.car;
  $('start').value=fmt(c.start).replace(',','.');
- NUMS.forEach(k=>$(k).value=num(d[k])?d[k]:'');
- $('rate').value=S.cfg.rate;$('l1').value=S.cfg.l1||'';$('l2').value=S.cfg.l2||'';$('round').value=S.cfg.round;
+ NUMI.forEach(k=>$(k).value=num(d[k])?d[k]:'');$('tank').value=num(S.cfg.tank)||'';
+ $('rate').value=Math.round(num(S.cfg.rate)*60*100)/100;$('l1').value=S.cfg.l1||'';$('l2').value=S.cfg.l2||'';$('round').value=S.cfg.round;
 }
 function render(){
  const c=chain(),r=rec(sel,c),t=today();
  $('dtitle').textContent=dmy(sel);
+ $('ratem').textContent='Це '+fmt(Math.round(num(S.cfg.rate)*10000)/10000)+' л за хвилину. Нова витрата діє на всі дні.';
  $('ldry').textContent=S.cfg.l1||'Робота 1';$('lcombat').textContent=S.cfg.l2||'Робота 2';
  $('setup').hidden=!!(S.cfg.l1&&S.cfg.l2&&(r.unit||r.car));
  $('dsub').textContent=(sel===t?'сьогодні, ':sel===addDay(t,-1)?'вчора, ':'')+WD[new Date(sel+'T12:00:00').getDay()]+' · з 00:00';
@@ -237,14 +283,25 @@ function render(){
  if(document.activeElement!==$('start'))$('start').value=String(Math.round(r.start*100)/100);
  $('spent').textContent=fmt(r.spent)+' л';
  $('left').textContent=fmt(r.left)+' л';
- $('calc').textContent='('+fmt(r.dry)+' + '+fmt(r.combat)+') хв × '+fmt(r.rate)+' + '+fmt(r.warm)+' л = '+fmt(r.raw)+' л'+(r.raw!==r.spent?', округлено до '+fmt(r.spent)+' л':'');
+ $('calc').textContent='('+fmt(r.dry)+' + '+fmt(r.combat)+') хв × '+fmt(Math.round(r.rate*60*100)/100)+' л/год ÷ 60 + '+fmt(r.warm)+' л = '+fmt(r.raw)+' л'+(r.raw!==r.spent?', округлено до '+fmt(r.spent)+' л':'');
  const w=$('warn');w.hidden=r.left>=0;
  if(r.left<0)w.textContent='Увага: залишок мінусовий ('+fmt(r.left)+' л). Витрачено більше, ніж було в баку разом із заправкою. Перевірте цифри.';
  $('left').style.color=r.left<0?'#b3261e':'';
+ const tank=num(S.cfg.tank),w2=$('warn2');
+ if(tank&&r.left>tank){w2.hidden=false;w2.textContent='Залишок ('+fmt(r.left)+' л) більший за обʼєм бака ('+fmt(tank)+' л). Перевірте цифри.'}
+ else if(tank&&r.left>=0&&r.left<tank*.2){w2.hidden=false;w2.textContent='Мало пального: '+Math.round(r.left/tank*100)+'% бака ('+fmt(r.left)+' л).'}
+ else w2.hidden=true;
+ const prevK=keys().filter(k=>k<sel&&c[k].spent>0).slice(-7),fc=$('fcast');
+ if(prevK.length&&r.left>0){const avg=prevK.reduce((a,k)=>a+c[k].spent,0)/prevK.length;fc.hidden=false;fc.textContent='Середня витрата за '+prevK.length+' дн.: '+fmt(Math.round(avg))+' л/добу. Залишку вистачить приблизно на '+fmt(Math.floor(r.left/avg*10)/10)+' доб.'}
+ else fc.hidden=true;
+ const fl=r.fuels||[];
+ $('fl').innerHTML=fl.map((f,i)=>'<li><span>'+(f.t?esc(f.t)+' · ':'')+esc(fmt(f.l))+' л</span><button type="button" data-i="'+i+'">Видалити</button></li>').join('');
+ $('fuelsum').textContent=fl.length?'· разом '+fmt(r.fuel)+' л':'';
+ $('sendr').hidden=!(sel===t&&new Date().getHours()>=20&&!S.days[sel].sent);
  const tx=textOf(r);
  $('out').textContent=tx;
  $('wa').href='https://wa.me/?text='+encodeURIComponent(tx);
- drawHist(c);drawBackup();
+ drawHist(c);drawBackup();drawPeriod(c);
 }
 function drawHist(c){
  const k=keys().reverse();
@@ -258,12 +315,15 @@ function say(m){$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>
 /* editing */
 document.addEventListener('input',e=>{
  const id=e.target.id,d=S.days[sel];
- if(id==='rtext')return;
+ if(id==='rtext'||id==='fueladd')return;
+ if(id==='pfrom'||id==='pto'){drawPeriod(chain());return}
+ if(id==='tank'){S.cfg.tank=num(e.target.value);save();render();return}
  if(id==='unit'||id==='car'){d[id]=e.target.value;if(sel===today()||sel===keys().at(-1))S.cfg[id]=e.target.value}
- else if(NUMS.includes(id))d[id]=num(e.target.value);
+ else if(NUMI.includes(id))d[id]=num(e.target.value);
  else if(id==='start'){d.start=num(e.target.value);d.manual=true}
  else if(id==='l1'||id==='l2'){S.cfg[id]=e.target.value.trim()}
- else if(id==='rate'||id==='round'){S.cfg[id]=num(e.target.value)||(id==='rate'?1.45:1)}
+ else if(id==='rate'){S.cfg.rate=num(e.target.value)/60||1.45}
+ else if(id==='round'){S.cfg.round=num(e.target.value)||1}
  else return;
  save();render();
 });
@@ -279,11 +339,80 @@ async function copyText(t,el){
  try{await navigator.clipboard.writeText(t);return true}
  catch(e){if(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}return false}
 }
-$('wa').addEventListener('click',()=>say('Виберіть групу у WhatsApp і натисніть «Надіслати»'));
-$('copy').addEventListener('click',async()=>say(await copyText($('out').textContent,$('out'))?'Скопійовано':'Текст виділено, скопіюйте його'));
+$('wa').addEventListener('click',()=>{S.days[sel].sent=Date.now();save();render();say('Виберіть групу у WhatsApp і натисніть «Надіслати»')});
+document.querySelectorAll('.quick[data-f]').forEach(q=>q.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const f=q.dataset.f,d=S.days[sel];
+ d[f]=Math.max(0,num(d[f])+num(b.dataset.v));$(f).value=d[f]||'';save();render();
+}));
+function addFuel(){
+ const v=num($('fueladd').value);if(v<=0){$('fueladd').focus();return}
+ const d=S.days[sel],n=new Date();
+ d.fuels.push({t:sel===today()?pad(n.getHours())+':'+pad(n.getMinutes()):'',l:v});fixDay(d);
+ $('fueladd').value='';save();render();say('Заправку '+fmt(v)+' л додано');
+}
+$('fuelbtn').addEventListener('click',addFuel);
+$('fueladd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFuel()}});
+$('fl').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-i]');if(!b)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно?';return}
+ const d=S.days[sel];d.fuels.splice(+b.dataset.i,1);fixDay(d);save();render();
+});
+
+/* period report */
+const monthStart=s=>s.slice(0,8)+'01';
+function setPeriod(a,b){$('pfrom').value=a;$('pto').value=b;drawPeriod(chain())}
+$('pq').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const t=today();
+ if(b.dataset.p==='7')setPeriod(addDay(t,-6),t);
+ if(b.dataset.p==='m')setPeriod(monthStart(t),t);
+ if(b.dataset.p==='pm'){const e1=addDay(monthStart(t),-1);setPeriod(monthStart(e1),e1)}
+});
+function periodKeys(){
+ let a=$('pfrom').value,b=$('pto').value;if(!a||!b)return[];if(a>b)[a,b]=[b,a];
+ return keys().filter(k=>k>=a&&k<=b);
+}
+function periodText(c,ks){
+ const sp=ks.reduce((x,k)=>x+c[k].spent,0),fu=ks.reduce((x,k)=>x+num(S.days[k].fuel),0),last=ks.at(-1),first=ks[0];
+ return['*Звіт за '+dmy(first)+' – '+dmy(last)+'*',S.days[last].unit,S.days[last].car,
+ 'Днів - '+ks.length,
+ 'Бак на початок - '+fmt(c[first].start)+'л',
+ 'Заправлено - '+fmt(fu)+'л',
+ 'Витрачено - '+fmt(sp)+' л',
+ 'Залишок на кінець - '+fmt(c[last].left)+'л',
+ 'Середня витрата - '+fmt(Math.round(sp/ks.length))+' л/добу'].filter(x=>x!=='').join('\n');
+}
+function drawPeriod(c){
+ if(!$('pfrom').value){$('pfrom').value=monthStart(today());$('pto').value=today()}
+ const ks=periodKeys();
+ if(!ks.length){$('ptot').innerHTML='';$('pbars').innerHTML='';$('pout').textContent='Немає днів у цьому періоді.';$('pwa').href='https://wa.me/';return}
+ const sp=ks.reduce((x,k)=>x+c[k].spent,0),fu=ks.reduce((x,k)=>x+num(S.days[k].fuel),0);
+ $('ptot').innerHTML='<div><small>Днів</small><b>'+ks.length+'</b></div><div><small>Витрачено</small><b>'+esc(fmt(sp))+' л</b></div><div><small>Заправлено</small><b>'+esc(fmt(fu))+' л</b></div>';
+ const mx=Math.max(1,...ks.map(k=>c[k].spent));
+ $('pbars').innerHTML=ks.map(k=>'<div><em style="text-align:left">'+esc(dmy(k).slice(0,5))+'</em><span style="width:'+(c[k].spent/mx*100)+'%"></span><em>'+esc(fmt(c[k].spent))+' л</em></div>').join('');
+ const t=periodText(c,ks);$('pout').textContent=t;$('pwa').href='https://wa.me/?text='+encodeURIComponent(t);
+}
+function psay(m){$('pmsg').textContent=m;clearTimeout(psay.t);psay.t=setTimeout(()=>$('pmsg').textContent='',5000)}
+$('pcopy').addEventListener('click',async()=>psay(await copyText($('pout').textContent,$('pout'))?'Скопійовано':'Текст виділено, скопіюйте його'));
+$('pcsv').addEventListener('click',async()=>{
+ const c=chain(),ks=periodKeys();if(!ks.length){psay('Немає днів у цьому періоді');return}
+ const q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[['Дата','Назва','Номер','Бак на початок, л',(S.cfg.l1||'Робота 1')+', хв','Прогрівання та проїзд, л','Заправка, л',(S.cfg.l2||'Робота 2')+', хв','Витрачено, л','Залишок, л']];
+ ks.forEach(k=>{const d=S.days[k];rows.push([dmy(k),d.unit,d.car,fmt(c[k].start),fmt(d.dry),fmt(d.warm),fmt(d.fuel),fmt(d.combat),fmt(c[k].spent),fmt(c[k].left)])});
+ const csv='\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+ const name='solyarka-'+ks[0]+'_'+ks.at(-1)+'.csv';
+ try{const f=new File([csv],name,{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+   try{await navigator.share({files:[f],title:'Звіт солярка '+dmy(ks[0])+' – '+dmy(ks.at(-1))});psay('Готово')}
+   catch(e){if(e&&e.name!=='AbortError')psay('Не вдалося поділитися файлом')}
+   return}
+ }catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);psay('Таблицю збережено. На iPhone натисніть «Поділитися» → «Зберегти у Файли».');
+});
+$('copy').addEventListener('click',async()=>{S.days[sel].sent=Date.now();save();render();say(await copyText($('out').textContent,$('out'))?'Скопійовано':'Текст виділено, скопіюйте його')});
 
 /* backup */
-const backupText=()=>'СОЛЯРКА-КОПІЯ v2 '+dmy(today())+' ('+keys().length+' дн.)\n'+JSON.stringify({c:S.cfg,d:keys().map(k=>{const d=S.days[k];return[k,d.unit,d.car,num(d.start),d.manual?1:0,num(d.dry),num(d.warm),num(d.fuel),num(d.combat)]})});
+const backupText=()=>'СОЛЯРКА-КОПІЯ v2 '+dmy(today())+' ('+keys().length+' дн.)\n'+JSON.stringify({c:S.cfg,d:keys().map(k=>{const d=S.days[k];return[k,d.unit,d.car,num(d.start),d.manual?1:0,num(d.dry),num(d.warm),num(d.fuel),num(d.combat),(d.fuels||[]).map(f=>[f.t||'',num(f.l)])]})});
 function restore(s){
  s=String(s);const i=s.search(/[\[{]/);if(i<0)throw 0;
  const j=JSON.parse(s.slice(i).trim());let rows=[];
@@ -291,12 +420,13 @@ function restore(s){
  if(Array.isArray(j)){ /* v1: [date,unit,car,start,dry,warm,fuel,combat,spent,left] or objects */
   j.forEach(x=>{if(Array.isArray(x))x={date:x[0],unit:x[1],car:x[2],start:x[3],dry:x[4],warm:x[5],fuel:x[6],combat:x[7]};if(x&&ok(x.date))rows.push({k:x.date,unit:String(x.unit||''),car:String(x.car||''),start:num(x.start),manual:true,dry:num(x.dry),warm:num(x.warm),fuel:num(x.fuel),combat:num(x.combat)})});
  }else if(j&&Array.isArray(j.d)){
-  j.d.forEach(x=>{if(Array.isArray(x)&&ok(x[0]))rows.push({k:x[0],unit:String(x[1]||''),car:String(x[2]||''),start:num(x[3]),manual:!!x[4],dry:num(x[5]),warm:num(x[6]),fuel:num(x[7]),combat:num(x[8])})});
+  j.d.forEach(x=>{if(Array.isArray(x)&&ok(x[0]))rows.push({k:x[0],unit:String(x[1]||''),car:String(x[2]||''),start:num(x[3]),manual:!!x[4],dry:num(x[5]),warm:num(x[6]),fuel:num(x[7]),combat:num(x[8]),fuels:Array.isArray(x[9])?x[9].filter(Array.isArray).map(f=>({t:String(f[0]||'').slice(0,5),l:num(f[1])})):undefined})});
+  if(j.c&&num(j.c.tank))S.cfg.tank=num(j.c.tank);
   if(j.c){['rate','round'].forEach(k=>{if(num(j.c[k]))S.cfg[k]=num(j.c[k])});['unit','car','l1','l2'].forEach(k=>{if(j.c[k])S.cfg[k]=String(j.c[k])})}
  }else throw 0;
  if(!rows.length)throw 0;
  let n=0;
- rows.forEach(r=>{const cur=S.days[r.k],empty=!cur||(!NUMS.some(k=>num(cur[k]))&&!(cur.manual&&num(cur.start)));if(empty){const{k,...d}=r;S.days[k]=d;n++}});
+ rows.forEach(r=>{const cur=S.days[r.k],empty=!cur||(!NUMS.some(k=>num(cur[k]))&&!(cur.manual&&num(cur.start)));if(empty){const{k,...d}=r;S.days[k]=fixDay(d);n++}});
  fillDays();return n;
 }
 function backedUp(){S.b=Date.now();save();drawBackup()}
